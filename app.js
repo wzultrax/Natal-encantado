@@ -118,6 +118,26 @@ function toast(msg) {
   toast._t = setTimeout(() => el.classList.remove("show"), 2400);
 }
 
+function copyValue(text, msg = "Copiado") {
+  const fallback = () => {
+    const t = document.createElement("textarea");
+    t.value = text;
+    t.setAttribute("readonly", "");
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand("copy"); } catch {}
+    t.remove();
+    toast(msg);
+  };
+  if (navigator.clipboard?.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(msg)).catch(fallback);
+  } else {
+    fallback();
+  }
+}
+
 /* ---------------- persistence ---------------- */
 const store = {
   get cart() {
@@ -229,6 +249,8 @@ function renderRoute() {
 
   if (parts[0] === "produto") {
     renderProduct(parts[1]);
+  } else if (parts[0] === "pix") {
+    renderPix();
   } else if (typeof LEGAL_PAGES !== "undefined" && LEGAL_PAGES[parts[0]]) {
     renderLegal(parts[0]);
   } else if (parts[0] === "catalogo") {
@@ -251,11 +273,13 @@ function renderRoute() {
   const product = parts[0] === "produto" ? byId(parts[1]) : null;
   document.title = legalPage
     ? `${legalPage.title} | Natal Encantado`
-    : product
-      ? `${product.name} | Natal Encantado`
-      : parts[0] === "catalogo"
-        ? `Loja | Natal Encantado`
-        : "Natal Encantado | Decoração e presentes de Natal";
+    : parts[0] === "pix"
+      ? "Pagamento PIX | Natal Encantado"
+      : product
+        ? `${product.name} | Natal Encantado`
+        : parts[0] === "catalogo"
+          ? `Loja | Natal Encantado`
+          : "Natal Encantado | Decoração e presentes de Natal";
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
   initReveal();
   updateCounters();
@@ -745,6 +769,65 @@ function renderLegal(slug) {
 }
 
 /* ============================================================
+   PIX PAGE
+   ============================================================ */
+function renderPix() {
+  const key = String(CFG.pixKey || "").trim();
+  const sub = cartSubtotal();
+  const total = sub > 0 ? sub + shippingFor(sub) - pixDiscount(sub) : 0;
+  const code = key ? pixBrCode({ amount: total }) : "";
+  const wa = whatsappUrl(total > 0
+    ? `Olá! Acabei de pagar ${money(total)} no PIX da sacola.`
+    : "Olá! Vou pagar pelo PIX da loja.");
+  const amountLine = !key
+    ? "PIX ainda não configurado pela loja. Fale com a gente pelo WhatsApp."
+    : total > 0
+      ? `A sacola tem ${money(total)} com o desconto de 5% já aplicado. O QR já vai com esse valor.`
+      : "Sem valor fixo: informe o valor no app do banco na hora de pagar.";
+  $("#view").innerHTML = `
+  <div class="wrap pix-wrap">
+    <nav class="breadcrumb"><a href="#/">Início</a><span>/</span><span>Pagamento PIX</span></nav>
+    <header class="pix-head">
+      <div class="kicker">Pagamento instantâneo</div>
+      <h1>Pague com PIX</h1>
+      <p>${amountLine}</p>
+    </header>
+    <div class="pix-grid">
+      <div class="pix-panel">
+        ${key
+          ? `<canvas id="pix-page-qr" width="290" height="290" role="img" aria-label="QR Code PIX da Natal Encantado"></canvas>
+             <div class="pix-code">
+               <input id="pix-page-code" readonly aria-label="Código PIX copia e cola" value="${esc(code)}">
+               <button class="btn btn-pine" type="button" data-copy-pix="pix-page-code">Copiar</button>
+             </div>
+             <p class="pix-note">Escaneie o QR ou use o copia e cola. A loja confirma o pagamento pelo WhatsApp.</p>`
+          : `<div class="pix-off">Configuração de PIX pendente. O pagamento pode ser combinado pelo WhatsApp.</div>`}
+      </div>
+      <div class="pix-side">
+        <section class="pix-block">
+          <h2>Chave PIX</h2>
+          ${key
+            ? `<div class="pix-key"><code>${esc(key)}</code><button class="link-clear" type="button" data-copy-text="${esc(key)}">Copiar chave</button></div>`
+            : `<p class="pix-muted">A chave ainda não foi publicada.</p>`}
+        </section>
+        <dl class="pix-meta">
+          <div><dt>Beneficiário</dt><dd>${esc(CFG.pixName || "NATAL ENCANTADO")}</dd></div>
+          <div><dt>Cidade</dt><dd>${esc(CFG.pixCity || "SAO PAULO")}</dd></div>
+          <div><dt>Valor</dt><dd>${total > 0 ? money(total) + " (sacola)" : "livre"}</dd></div>
+        </dl>
+        <a class="btn btn-wa btn-block" href="${wa}" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>
+        <ul class="pix-safe">
+          <li>Confira o nome <b>NATAL ENCANTADO</b> antes de confirmar.</li>
+          <li>A loja nunca pede senha, código do banco ou dados do cartão.</li>
+          <li>Pagamento direto na chave, sem intermediário.</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+  if (key) drawQr($("#pix-page-qr"), code);
+}
+
+/* ============================================================
    CART DRAWER
    ============================================================ */
 function renderCart() {
@@ -1035,28 +1118,31 @@ function asciiText(s) {
     .toUpperCase()
     .trim();
 }
-function pixPayload() {
+function pixBrCode({ amount = "", txid = "" } = {}) {
   const key = String(CFG.pixKey || "").trim();
   if (!key) return "";
-  const sub = cartSubtotal();
-  const ship = shippingFor(sub);
-  const total = (sub + ship - pixDiscount(sub)).toFixed(2);
   const name = asciiText(CFG.pixName || "NATAL ENCANTADO").slice(0, 25) || "NATAL ENCANTADO";
   const city = asciiText(CFG.pixCity || "SAO PAULO").slice(0, 15) || "SAO PAULO";
-  const txid = (pendingOrderId || orderCode()).replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
   const merchant = tlv("00", "BR.GOV.BCB.PIX") + tlv("01", key);
-  const payload =
+  let payload =
     tlv("00", "01") +
     tlv("26", merchant) +
     tlv("52", "0000") +
-    tlv("53", "986") +
-    tlv("54", total) +
-    tlv("58", "BR") +
-    tlv("59", name) +
-    tlv("60", city) +
-    tlv("62", tlv("05", txid)) +
-    "6304";
+    tlv("53", "986");
+  const value = Number(amount);
+  if (amount !== "" && Number.isFinite(value) && value > 0) payload += tlv("54", value.toFixed(2));
+  payload += tlv("58", "BR") + tlv("59", name) + tlv("60", city);
+  if (txid) payload += tlv("62", tlv("05", txid));
+  payload += "6304";
   return payload + crc16(payload);
+}
+function pixPayload() {
+  if (!String(CFG.pixKey || "").trim()) return "";
+  const sub = cartSubtotal();
+  const total = sub + shippingFor(sub) - pixDiscount(sub);
+  if (total <= 0) return pixBrCode();
+  const txid = (pendingOrderId || orderCode()).replace(/[^A-Za-z0-9]/g, "").slice(0, 25) || "***";
+  return pixBrCode({ amount: total, txid });
 }
 function buildPix() {
   const code = lastOrder?.pixCode || pendingPix || pixPayload();
@@ -1382,6 +1468,13 @@ function bindDelegated() {
       });
       updateCounters();
       toast(i < 0 ? "Adicionado aos favoritos" : "Removido dos favoritos");
+      return;
+    }
+
+    /* copy text (pix key) */
+    const copyBtn = e.target.closest("[data-copy-text]");
+    if (copyBtn) {
+      copyValue(copyBtn.dataset.copyText || "", "Chave PIX copiada");
       return;
     }
 
