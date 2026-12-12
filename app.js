@@ -229,6 +229,8 @@ function renderRoute() {
 
   if (parts[0] === "produto") {
     renderProduct(parts[1]);
+  } else if (typeof LEGAL_PAGES !== "undefined" && LEGAL_PAGES[parts[0]]) {
+    renderLegal(parts[0]);
   } else if (parts[0] === "catalogo") {
     ui.search = params.get("q") || "";
     ui.promo = params.get("promo") === "1";
@@ -245,6 +247,15 @@ function renderRoute() {
   } else {
     renderHome();
   }
+  const legalPage = parts[0] && typeof LEGAL_PAGES !== "undefined" && LEGAL_PAGES[parts[0]];
+  const product = parts[0] === "produto" ? byId(parts[1]) : null;
+  document.title = legalPage
+    ? `${legalPage.title} | Natal Encantado`
+    : product
+      ? `${product.name} | Natal Encantado`
+      : parts[0] === "catalogo"
+        ? `Loja | Natal Encantado`
+        : "Natal Encantado | Decoração e presentes de Natal";
   window.scrollTo({ top: 0, behavior: "instant" in window ? "instant" : "auto" });
   initReveal();
   updateCounters();
@@ -320,6 +331,9 @@ function renderHome() {
   const news = PRODUCTS.filter((p) => p.isNew).slice(0, 8);
   const offers = [...PRODUCTS].filter((p) => p.off >= 25).sort((a, b) => b.off - a.off).slice(0, 8);
   const best = PRODUCTS.filter((p) => p.best).slice(0, 8);
+  const gifts = [...PRODUCTS].filter((p) => p.price <= 99.9).sort((a, b) => b.rating - a.rating).slice(0, 8);
+  const viewed = store.viewed.map(byId).filter(Boolean).slice(0, 8);
+  const waHelp = whatsappUrl("Olá! Quero ajuda para montar meu Natal.");
 
   $("#view").innerHTML = `
   <section class="hero">
@@ -431,6 +445,13 @@ function renderHome() {
 
   <section class="section section-tight">
     <div class="wrap">
+      ${sectionHead("Para presentear", "Presentes até R$ 99", "#/catalogo?max=99")}
+      ${grid(gifts)}
+    </div>
+  </section>
+
+  <section class="section section-tight">
+    <div class="wrap">
       ${sectionHead("Preços que brilham", "Ofertas especiais", "#/catalogo?promo=1")}
       ${grid(offers)}
     </div>
@@ -443,6 +464,13 @@ function renderHome() {
     </div>
   </section>
 
+  ${viewed.length >= 2 ? `<section class="section section-tight">
+    <div class="wrap">
+      ${sectionHead("Você já viu", "Vistos recentemente", "#/catalogo")}
+      ${grid(viewed)}
+    </div>
+  </section>` : ""}
+
   <section class="section">
     <div class="wrap">
       ${sectionHead("Depoimentos", "Um Natal lembrado")}
@@ -451,6 +479,17 @@ function renderHome() {
         <div class="quote reveal"><div class="s">★★★★★</div><p>“O jogo de cama é ainda mais bonito ao vivo. Virou tradição de dezembro aqui.”</p><footer><span class="avatar">JR</span><span><b>João R.</b>Belo Horizonte · MG</span></footer></div>
         <div class="quote reveal"><div class="s">★★★★★</div><p>“Pisca-pisca lindo, luz quente e o controle remoto salva. Recomendo.”</p><footer><span class="avatar">AL</span><span><b>Ana L.</b>Porto Alegre · RS</span></footer></div>
       </div>
+    </div>
+  </section>
+
+  <section class="cta-band">
+    <div class="wrap cta-band-inner">
+      <div>
+        <div class="kicker light">Atendimento de verdade</div>
+        <h2>Monte seu Natal com a gente</h2>
+        <p>Tire dúvidas, combine a entrega e receba suas peças pelo WhatsApp.</p>
+      </div>
+      ${waHelp ? `<a class="btn btn-wa" href="${waHelp}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
     </div>
   </section>
   `;
@@ -679,6 +718,29 @@ function renderProduct(id) {
       ${sectionHead("Combina com", "Você também vai gostar", `#/catalogo/${p.category ? p.category.slug : ""}`)}
       ${grid(related)}
     </section>` : ""}
+  </div>`;
+}
+
+/* ============================================================
+   LEGAL PAGES
+   ============================================================ */
+function renderLegal(slug) {
+  const page = LEGAL_PAGES[slug];
+  if (!page) return renderHome();
+  const wa = whatsappUrl("Olá! Tenho uma dúvida sobre as políticas da loja.");
+  $("#view").innerHTML = `
+  <div class="wrap legal-wrap">
+    <nav class="breadcrumb"><a href="#/">Início</a><span>/</span><span>${esc(page.title)}</span></nav>
+    <header class="legal-head">
+      <div class="kicker">${esc(page.kicker)}</div>
+      <h1>${esc(page.title)}</h1>
+      <p class="legal-updated">Última atualização: ${LEGAL_UPDATED}</p>
+    </header>
+    <article class="legal-body">${page.body()}</article>
+    <div class="legal-actions">
+      <a class="btn btn-outline" href="#/">Voltar à loja</a>
+      ${wa ? `<a class="btn btn-wa" href="${wa}" target="_blank" rel="noopener">Falar no WhatsApp</a>` : ""}
+    </div>
   </div>`;
 }
 
@@ -1388,6 +1450,7 @@ function bindDelegated() {
       return;
     }
     if (e.target.closest("[data-close-cart]")) { closeDrawer(); return; }
+    if (e.target.closest("[data-cookie-reset]")) { resetCookieNotice(); return; }
   });
 
   document.addEventListener("change", (e) => {
@@ -1427,6 +1490,34 @@ function bindDelegated() {
       if (label) label.textContent = money(Number(e.target.value));
     }
   });
+}
+
+/* ============================================================
+   COOKIE NOTICE
+   ============================================================ */
+function initCookieNotice() {
+  const el = $("#cookie-banner");
+  if (!el) return;
+  let choice = null;
+  try { choice = localStorage.getItem("natal-cookie-consent"); } catch {}
+  el.hidden = !!choice;
+  document.body.classList.toggle("cookie-open", !choice);
+  el.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-cookie]");
+    if (!btn) return;
+    try { localStorage.setItem("natal-cookie-consent", btn.dataset.cookie); } catch {}
+    el.hidden = true;
+    document.body.classList.remove("cookie-open");
+  });
+}
+
+function resetCookieNotice() {
+  try { localStorage.removeItem("natal-cookie-consent"); } catch {}
+  const el = $("#cookie-banner");
+  if (!el) return;
+  el.hidden = false;
+  document.body.classList.add("cookie-open");
+  toast("Aviso de cookies reaberto");
 }
 
 /* ============================================================
@@ -1473,6 +1564,7 @@ document.addEventListener("DOMContentLoaded", () => {
   applyConfig();
   bindStatic();
   bindDelegated();
+  initCookieNotice();
   snow();
   renderRoute();
   updateCounters();

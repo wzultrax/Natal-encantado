@@ -22,21 +22,26 @@
 <meta property="og:title" content="Natal Encantado | Decoração e presentes de Natal">
 <meta property="og:description" content="Árvores, enfeites, pisca-pisca, mesa posta e presentes de Natal. Frete grátis acima de R$ 199 e 5% OFF no PIX.">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:image" content="assets/social-card.png">
+<meta property="og:url" content="https://wzultrax.github.io/Natal-encantado/">
+<meta property="og:image" content="https://wzultrax.github.io/Natal-encantado/assets/social-card.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Natal Encantado — decoração e presentes de Natal">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Natal Encantado | Decoração e presentes de Natal">
 <meta name="twitter:description" content="Árvores, enfeites, pisca-pisca, mesa posta e presentes de Natal. Frete grátis acima de R$ 199 e 5% OFF no PIX.">
-<meta name="twitter:image" content="assets/social-card.png">
+<meta name="twitter:image" content="https://wzultrax.github.io/Natal-encantado/assets/social-card.png">
+<meta name="twitter:image:alt" content="Natal Encantado — decoração e presentes de Natal">
 
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "Store",
   "name": "Natal Encantado",
+  "url": "https://wzultrax.github.io/Natal-encantado/",
   "description": "Loja de decoração e presentes de Natal: árvores, enfeites, pisca-pisca, jogos de cama, mesa posta, velas e Papai Noel colecionável.",
-  "image": "assets/logo.svg",
+  "image": "https://wzultrax.github.io/Natal-encantado/assets/logo.svg",
+  "telephone": "+55-94-9252-1555",
   "priceRange": "R$ 30 - R$ 700",
   "currenciesAccepted": "BRL",
   "paymentAccepted": "PIX, Cartão de crédito",
@@ -44,9 +49,8 @@
 }
 </script>
 
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-300-700-normal-latin.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/cormorant-garamond-400-600-normal-latin.woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -96,6 +100,7 @@
       <a href="#/catalogo/mesa-posta">Mesa posta</a>
       <a href="#/catalogo/velas">Velas</a>
       <a href="#/catalogo/papai-noel">Papai Noel</a>
+      <a href="#/catalogo/presentes">Presentes</a>
       <a href="#/catalogo?promo=1" class="hot">Ofertas ✦</a>
     </div>
   </div>
@@ -146,6 +151,15 @@
         <span>PIX</span><span>Visa</span><span>Master</span><span>Elo</span>
       </div>
     </div>
+  </div>
+  <div class="foot-legal">
+    <a href="#/privacidade">Privacidade</a>
+    <a href="#/termos">Termos de uso</a>
+    <a href="#/cookies">Cookies</a>
+    <a href="#/reembolso">Trocas e reembolso</a>
+    <a href="#/acessibilidade">Acessibilidade</a>
+    <a href="#/empresa">Dados da empresa</a>
+    <button type="button" data-cookie-reset>Preferências de cookies</button>
   </div>
   <div class="copy">
     <span>© 2026 Natal Encantado · Todos os direitos reservados</span>
@@ -371,6 +385,18 @@
   </div>
 </div>
 
+<!-- ================= COOKIE NOTICE ================= -->
+<aside class="cookie-banner" id="cookie-banner" aria-label="Aviso de cookies" hidden>
+  <div class="cookie-copy">
+    <b>Seu Natal, seus dados.</b>
+    <p>Usamos apenas armazenamento essencial para manter sacola, favoritos e preferências. Sem rastreamento de anúncios. <a href="#/cookies">Política de cookies</a>.</p>
+  </div>
+  <div class="cookie-actions">
+    <button class="btn btn-outline" type="button" data-cookie="essential">Só o essencial</button>
+    <button class="btn btn-pine" type="button" data-cookie="accepted">Entendi</button>
+  </div>
+</aside>
+
 <!-- ================= TOAST ================= -->
 <div class="toast" id="toast" role="status" aria-live="polite">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6 9 17l-5-5"/></svg>
@@ -379,6 +405,7 @@
 
 <script src="config.js"></script>
 <script src="data.js"></script>
+<script src="legal.js"></script>
 <script src="assets/vendor/qrcode.js"></script>
 <script src="app.js"></script>
 </body>

@@ -13,7 +13,7 @@ const CONFIG = {
   whatsapp: "559492521555",
 
   // Chave PIX que será usada na cobrança real (CPF/CNPJ, e-mail, telefone ou chave aleatória)
-  pixKey: "",
+  pixKey: "a0b39393-2ffe-49f4-a3d7-611dd587eec9",
   // Nome e cidade do recebedor exibidos no PIX (máx. 25 e 15 caracteres)
   pixName: "NATAL ENCANTADO",
   pixCity: "SAO PAULO",
@@ -27,6 +27,10 @@ const CONFIG = {
 
   // E-mail de contato exibido no rodapé
   email: "contato@natalencantado.com.br",
+  // Dados legais exibidos em #/empresa e nas políticas
+  legalName: "", // razão social
+  cnpj: "",
+  companyAddress: "",
   // Redes sociais (deixe vazio para ocultar)
   instagram: "",
   facebook: "",

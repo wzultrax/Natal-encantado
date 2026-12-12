@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-# Sitemap será adicionado depois da definição do domínio definitivo.
+Sitemap: https://wzultrax.github.io/Natal-encantado/sitemap.xml

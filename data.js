@@ -30,7 +30,7 @@ const PRODUCTS = [
   { id: "almofada", name: "Almofada Bordada Pinheiro", cat: "Jogos de Cama", art: "pillow", price: 79.9, old: 109, rating: 4.6, reviews: 87, desc: "Capa de linho removível com bordado artesanal. Enchimento incluso." },
 
   { id: "luz-led100", name: "Pisca-Pisca LED 100 Lâmpadas", cat: "Pisca-Pisca", art: "lights", price: 69.9, old: 99.9, tag: "LED", tagStyle: "gold", rating: 4.9, reviews: 431, desc: "8 modos de iluminação, 10m de fio resistente e controle remoto incluso." },
-  { id: "luz-cascata", name: "Cascata de Luzes 120 LEDs", cat: "Pisca-Pisca", art: "curtain", price: 79.9, old: 129.9, tag: "-40%", rating: 4.8, reviews: 189, desc: "Efeito queda d'água para janelas e varandas. Luz quente, 8m de altura." },
+  { id: "luz-cascata", name: "Cascata de Luzes 120 LEDs", cat: "Pisca-Pisca", art: "curtain", price: 79.9, old: 129.9, tag: "-38%", rating: 4.8, reviews: 189, desc: "Efeito queda d'água para janelas e varandas. Luz quente, 8m de altura." },
   { id: "luz-micro", name: "Micro LED 300 Lâmpadas", cat: "Pisca-Pisca", art: "lights", price: 59.9, old: 84.9, rating: 4.7, reviews: 142, desc: "Fio fino e flexível para moldar em árvores, escadas e arranjos." },
   { id: "luz-solar", name: "Pisca-Pisca Solar Externo", cat: "Pisca-Pisca", art: "curtain", price: 99.9, old: 139.9, tag: "Externo", tagStyle: "pine", rating: 4.8, reviews: 77, desc: "Carrega de dia com sol, acende à noite. Resistente à chuva (IP65)." },
 

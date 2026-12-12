@@ -18,9 +18,11 @@ Abra http://localhost:8090
 - `index.html` — shell da loja (header, sacola, checkout, rodapé)
 - `style.css` — identidade visual e responsividade
 - `data.js` — catálogo de produtos e categorias
+- `legal.js` — privacidade, termos, cookies, reembolso, acessibilidade e empresa
 - `app.js` — rotas, busca, filtros, produto, sacola, checkout e PIX
-- `config.js` — WhatsApp, PIX, gateway, e-mail e redes sociais
+- `config.js` — WhatsApp, PIX, gateway, e-mail, dados legais e redes sociais
 - `assets/` — imagens em WebP (900px e 480px), ícones da marca
+- `assets/fonts/` — Cormorant Garamond e Inter (SIL OFL), servidas localmente
 - `assets/vendor/qrcode.js` — gerador de QR Code (MIT, Kazuhiko Arase)
 
 ## Configuração (`config.js`)
@@ -31,6 +33,7 @@ Abra http://localhost:8090
 | `pixKey` | Chave PIX do recebedor (CPF/CNPJ, e-mail, telefone ou aleatória). Sem ela, o PIX fica desabilitado no checkout. |
 | `pixName` / `pixCity` | Nome (máx. 25) e cidade (máx. 15) exibidos no BR Code. |
 | `gateway` / `gatewayPublicKey` | Gateway de pagamento. Sem ambos, o cartão fica indisponível. |
+| `legalName`, `cnpj`, `companyAddress` | Dados da empresa exibidos em `#/empresa` e nas políticas. |
 | `email`, `instagram`, `facebook` | Contato e redes sociais no rodapé. |
 
 > Celular no Brasil tem 9 dígitos. Confira se o WhatsApp da loja é
@@ -46,6 +49,14 @@ Abra http://localhost:8090
   secreta — nunca coloque a chave secreta no site.
 - **WhatsApp**: o pedido pode ser enviado para a loja com itens, endereço,
   frete, desconto e total já preenchidos.
+
+## Link da loja
+
+Hoje: `https://wzultrax.github.io/Natal-encantado/` (renomeie o repositório para `Natal-encantado`).
+
+O ideal é um domínio próprio, por exemplo `https://natalencantadostore.com.br`.
+O passo a passo completo (registro, DNS, GitHub e atalho para melhorar o link
+atual) está em `DOMINIO.md`.
 
 ## Publicar no GitHub Pages
 
